@@ -1,0 +1,16 @@
+{
+  "name": "threed-magazine",
+  "owner": {
+    "name": "sudo-prog"
+  },
+  "metadata": {
+    "description": "Turn a PDF or a folder of page images into a page-turning 3D booklet in one offline HTML file."
+  },
+  "plugins": [
+    {
+      "name": "threed-magazine",
+      "source": "./plugins/threed-magazine",
+      "description": "Turn a PDF or a folder of page images into a page-turning 3D booklet saved as one offline HTML file."
+    }
+  ]
+}

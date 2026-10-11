@@ -1,0 +1,16 @@
+{
+  "name": "threed-magazine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Turn a PDF or a folder of page images into a page-turning 3D booklet in a single offline HTML file.",
+  "scripts": {
+    "build": "node renderer/build.mjs",
+    "check:pdf": "node scripts/check-pdf.mjs",
+    "demo": "node scripts/make-book.mjs --input examples/demo-pages --out examples/demo.html --title \"THREE.D MAGAZINE demo\""
+  },
+  "devDependencies": {
+    "acorn": "8.19.0",
+    "esbuild": "0.28.2"
+  }
+}
