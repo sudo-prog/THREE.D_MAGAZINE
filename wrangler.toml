@@ -1,3 +1,6 @@
-name = "threed-magazine"
+# Target: the Pages project that serves the MAKE app.
+# "threed-magazine" is a DIFFERENT project — it serves the compiled magazine
+# HTML shell, not the MAKE app. deploy.sh uses threed-magazine-make.
+name = "threed-magazine-make"
 pages_build_output_dir = "THREE.D_MAGAZINE_MAKE"
 compatibility_date = "2025-01-01"
