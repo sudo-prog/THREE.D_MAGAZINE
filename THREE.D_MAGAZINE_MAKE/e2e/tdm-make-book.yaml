@@ -1,0 +1,52 @@
+# THREE.D MAGAZINE MAKE — Maestro web flow (tail half)
+#
+# Companion to tdm-make.yaml: starts from the page the other flow leaves off
+# and covers the Pages side panel + the 3D assemble/booklet render, which is
+# where the memory-hungry WebGL iframe lives. Split out so the whole flow can
+# be run in two passes on a memory-constrained host.
+#
+# Usage:
+#   MAESTRO_WEB_URL=http://127.0.0.1:8099 \
+#     ~/.maestro/bin/maestro --platform web test e2e/tdm-make-book.yaml
+url: "${MAESTRO_WEB_URL}"
+---
+- launchApp:
+    url: "${MAESTRO_WEB_URL}/index.html?test=1"
+
+# --- 4. pages side panel lists every page -------------------------------
+# NOTE: Maestro's web hierarchy is TEXT-only — the panel footer buttons are
+# rendered with SF Symbols glyphs, so their accessible text is empty and
+# `assertVisible: "Add page"` always fails. Assert on ids/JS state instead.
+- assertVisible:
+    id: "btn-panel"
+- tapOn:
+    id: "btn-panel"
+- assertTrue:
+    condition: "document.getElementById('side-panel').classList.contains('panel-open')"
+- assertTrue:
+    condition: "document.querySelectorAll('.panel-row').length === 4"
+- assertTrue:
+    condition: "!!document.getElementById('btn-add-page')"
+- assertTrue:
+    condition: "!!document.getElementById('btn-insert-page')"
+- assertTrue:
+    condition: "!!document.getElementById('btn-export')"
+- tapOn:
+    id: "btn-panel"
+- assertTrue:
+    condition: "!document.getElementById('side-panel').classList.contains('panel-open')"
+
+# --- 5. assemble: play -> 3D booklet with the renderer live --------------
+# NOTE: the booklet's "Single / Spread" switch is drawn with SF Symbols glyphs,
+# so `assertVisible: "Single"` cannot see it in Maestro's text-only web
+# hierarchy. Assert on the iframe's DOM state instead.
+- tapOn:
+    id: "btn-play"
+- assertTrue:
+    condition: "document.getElementById('view-book').classList.contains('view-active')"
+- assertTrue:
+    condition: "!!document.getElementById('book-iframe').contentWindow.flipBook"
+- assertTrue:
+    condition: "!!document.getElementById('book-iframe').contentDocument.querySelector('#book canvas')"
+- assertTrue:
+    condition: "document.getElementById('book-iframe').contentDocument.body.innerText.includes('01 / 04')"

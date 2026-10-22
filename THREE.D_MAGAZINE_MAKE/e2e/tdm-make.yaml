@@ -1,0 +1,78 @@
+# THREE.D MAGAZINE MAKE — Maestro web flow
+#
+# Drives the served PWA end to end in a real Chromium at 390x844.
+# The app must be served first:
+#   cd /home/thinkpad/Data/20_Projects/20.35_THREE.D_MAGAZINE/THREE.D_MAGAZINE_MAKE
+#   python3 -m http.server 8099 --bind 127.0.0.1      (background=true)
+#
+# Run (web support is beta — the flag is REQUIRED):
+#   MAESTRO_WEB_URL=http://127.0.0.1:8099 \
+#     ~/.maestro/bin/maestro --platform web test e2e/tdm-make.yaml
+#
+# The ?test=1 seed mode must populate 4 demo pages on its own; this flow
+# asserts that rather than injecting pages.
+#
+# NOTE: Maestro resolves ${VAR} with its own evaluator and does NOT support
+# bash `${VAR:-default}` syntax — it throws inside Env.evaluateScripts.
+# Export MAESTRO_WEB_URL before running (it is set to the local server below).
+url: "${MAESTRO_WEB_URL}"
+---
+- launchApp:
+    url: "${MAESTRO_WEB_URL}/index.html?test=1"
+
+# --- 1. demo seeding: the reader must show a real page ------------------
+- assertVisible:
+    id: "btn-import"
+- assertVisible:
+    text: "THREE.D MAGAZINE"
+- assertTrue:
+    condition: "State.pageCount === 4"
+- assertVisible:
+    text: "1 / 4"
+
+# --- 2. import sheet opens as an iOS-style bottom sheet -----------------
+- tapOn:
+    id: "btn-import"
+- assertVisible:
+    text: "Photo Library"
+- assertVisible:
+    text: "Files"
+- assertVisible:
+    text: "Scan"
+- assertVisible:
+    text: "Paste from clipboard"
+- assertVisible:
+    text: "Clear all pages"
+
+# --- 3. page grid shows the 4 demo tiles --------------------------------
+# Seeding now works, so the grid must show 4 real tiles (not the empty state).
+- tapOn:
+    id: "btn-grid"
+- assertTrue:
+    condition: "document.querySelectorAll('.grid-tile').length === 4"
+- assertVisible:
+    id: "btn-grid"
+- tapOn:
+    id: "btn-grid"
+
+# --- 4. pages side panel lists every page -------------------------------
+- tapOn:
+    id: "btn-panel"
+- assertVisible:
+    text: "Add page"
+- assertVisible:
+    text: "Insert page"
+- assertVisible:
+    text: "Export .html"
+- tapOn:
+    id: "btn-panel"
+
+# --- 5. assemble: play -> 3D booklet with the renderer live --------------
+- tapOn:
+    id: "btn-play"
+- extendedWaitUntil:
+    visible:
+      text: "Single"
+    timeout: 20000
+- assertVisible:
+    text: "01 / 04"

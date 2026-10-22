@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="THREE.D MAGAZINE MAKE — assemble pages into a 3D booklet.">
+  <title>THREE.D MAGAZINE MAKE</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/editor.css">
+  <script src="js/state.js"></script>
+  <script src="js/import.js"></script>
+  <script src="js/reader.js"></script>
+  <script src="js/canvas.js"></script>
+  <script src="js/panel.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/assemble.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/compile.js"></script>
+  <script src="js/app.js"></script>
+</head>
+<body>
+<div id="icon-sprite" hidden aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <defs>
+    <symbol id="i-plus" viewBox="0 0 22 22"><path d="M11 3h2v8h8v2h-8v8h-2v-8H3v-2h8z"/></symbol>
+    <symbol id="i-play-fill" viewBox="0 0 22 22"><path d="M7 4.5v15c0 .8.9 1.3 1.6.9l11.5-7.5c.6-.4.6-1.4 0-1.8L8.6 3.6C7.9 3.2 7 3.7 7 4.5z"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 22 22"><path d="M14.5 3.5L7 11l7.5 7.5 1.4-1.4L9.8 11l6.1-6.1z"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 22 22"><path d="M9.5 3.5L17 11l-7.5 7.5-1.4-1.4L14.2 11 8.1 4.9z"/></symbol>
+    <symbol id="i-xmark" viewBox="0 0 22 22"><path d="M5.6 4.2L11 9.6l5.4-5.4 1.4 1.4L12.4 11l5.4 5.4-1.4 1.4L11 12.4l-5.4 5.4-1.4-1.4L9.6 11 4.2 5.6z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 22 22"><path d="M4 6h16v2H4zM6 6V4h12v2zm1 2h2v10H7zm4 0h2v10h-2zm4 0h2v10h-2z"/></symbol>
+    <symbol id="i-ellipsis-vertical" viewBox="0 0 22 22"><circle cx="11" cy="4.5" r="1.6"/><circle cx="11" cy="11" r="1.6"/><circle cx="11" cy="17.5" r="1.6"/></symbol>
+    <symbol id="i-list-bullet-rectangle" viewBox="0 0 22 22"><path d="M3 3h4v4H3zm0 6.5h4v4H3zM3 16h4v4H3zM9 4h12v2H9zm0 6.5h12v2H9zm0 6.5h12v2H9z"/></symbol>
+    <symbol id="i-rectangle-grid-3x2" viewBox="0 0 22 22"><path d="M3 3h5v4H3zm6.5 0h5v4h-5zM16 3h5v4h-5zM3 9.5h5v4H3zm6.5 0h5v4h-5zm6.5 0h5v4h-5zM3 16h5v4H3zm6.5 0h5v4h-5zm6.5 0h5v4h-5z"/></symbol>
+    <symbol id="i-rectangle-grid-1x2" viewBox="0 0 22 22"><path d="M3 3h18v16H3zm2 2v12h14V5z"/></symbol>
+    <!-- 2-up spread: two pages side by side with a spine between them -->
+    <symbol id="i-rectangle-grid-2x2" viewBox="0 0 22 22"><path d="M2 3h8v16H2zm10 0h8v16h-8zm-1 0h2v16h-2z"/></symbol>
+    <symbol id="i-checkmark" viewBox="0 0 22 22"><path d="M8.5 15.6L4.9 12l1.4-1.4 2.2 2.2 6.2-6.2L16.1 8z"/></symbol>
+    <symbol id="i-arrow-uturn-left" viewBox="0 0 22 22"><path d="M9 6V3L3 8l6 5v-3h4a6 6 0 016 6v3h2v-3a8 8 0 00-8-8z"/></symbol>
+    <symbol id="i-arrow-uturn-right" viewBox="0 0 22 22"><path d="M13 6V3l6 5-6 5v-3h-4a6 6 0 00-6 6v3H1v-3a8 8 0 018-8z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 22 22"><path d="M3 5a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></symbol>
+    <symbol id="i-crop" viewBox="0 0 22 22"><path d="M7 1v12H3v2h4v4h2V3h10V1zm8 8v10h-8v-2h6V9z"/></symbol>
+    <symbol id="i-camera-filters" viewBox="0 0 22 22"><path d="M9 2l-1.5 3h-3L3 8l1.5 3h3L9 14l1.5-3h3L15 8l-1.5-3h-3zM17 9l-1.2 2.4L13.4 12.6l2.4 1.2L17 16.2l1.2-2.4 2.4-1.2-2.4-1.2z"/></symbol>
+    <symbol id="i-doc-text-viewfinder" viewBox="0 0 22 22"><path d="M4 3h10l6 6v12H4zm10 2v4h4zM7 12v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2zM7 16v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2z"/></symbol>
+    <symbol id="i-doc-on-doc" viewBox="0 0 22 22"><path d="M7 1h7l5 5v8H7zm7 2v3h3zM4 6h6v2H6v9h7v4H4z"/></symbol>
+    <symbol id="i-doc-badge-plus" viewBox="0 0 22 22"><path d="M4 3h10l6 6v10H4zm10 2v3h3zM11 12h2v2h2v2h-2v2h-2v-2H9v-2h2z"/></symbol>
+    <symbol id="i-square-and-arrow-up" viewBox="0 0 22 22"><path d="M15.5 3h-11a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2V5a2 2 0 00-2-2zm-2.5 2v1.5h-6V5zm-3 3.2l3 3-1.1 1.1-1.4-1.4V17h-2v-6.1l-1.4 1.4-1.1-1.1z"/></symbol>
+    <symbol id="i-plus-circle-fill" viewBox="0 0 22 22"><path d="M11 2a9 9 0 100 18 9 9 0 000-18zm1 4v4h4v2h-4v4h-2v-4H6v-2h4V6z"/></symbol>
+    <symbol id="i-photo-on-rectangle-angled" viewBox="0 0 22 22"><path d="M3 3h11v8H3zm0 12h11v3H3zM16 7h5v8h-5zM5 6h7v5H5z"/></symbol>
+    <symbol id="i-pencil-and-scribble" viewBox="0 0 22 22"><path d="M3 17l3-1 10-10-2-2L4 14zm14.5-11.5l-2-2 1.5-1.5 2 2z"/></symbol>
+    <symbol id="i-pencil-tip" viewBox="0 0 22 22"><path d="M3 21l1-4L15 6l3 3L7 20zM16.5 4.5l1.5-1.5 2 2-1.5 1.5z"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 22 22"><path d="M14 3l7 7-2 2-1-1-11 11H5v-3L16 5zm-2.5 3.5L16 11l-8 8H6v-2z"/></symbol>
+    <symbol id="i-highlighter" viewBox="0 0 22 22"><path d="M6 13l5-5 6 6-5 5H8zm-3 7l3-3 3 3-3 3zM15 3l6 6-2 2-6-6z"/></symbol>
+    <symbol id="i-eraser" viewBox="0 0 22 22"><path d="M8 20H3v-2h5zm10.6-13.6l-6-6-2 2 6 6zM6.4 12.6l6 6H21v-2h-7.6l-6-6z"/></symbol>
+    <symbol id="i-ruler" viewBox="0 0 22 22"><path d="M2 9h17v6H2zm2 2v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2z"/></symbol>
+  </defs>
+</svg>
+</div>
+
+  <header id="nav" class="nav ultra-thin">
+    <button id="btn-import" class="nav-btn" aria-label="Import"><span class="sf"><svg class="ic"><use href="#i-plus"/></svg></span></button>
+    <h1 id="title">THREE.D</h1>
+    <div class="nav-right">
+      <button id="btn-grid" class="nav-btn" aria-label="Page grid" aria-pressed="false"><span class="sf"><svg class="ic"><use href="#i-rectangle-grid-3x2"/></svg></span></button>
+      <button id="btn-layout" class="nav-btn" aria-label="Layout" aria-pressed="false"><span class="sf"><svg class="ic"><use href="#i-rectangle-grid-1x2"/></svg></span></button>
+      <button id="btn-panel" class="nav-btn" aria-label="Pages"><span class="sf"><svg class="ic"><use href="#i-list-bullet-rectangle"/></svg></span></button>
+      <button id="btn-play" class="nav-btn" aria-label="Assemble"><span class="sf"><svg class="ic"><use href="#i-play-fill"/></svg></span></button>
+    </div>
+  </header>
+
+  <main id="stage" class="stage">
+    <div id="view-reader" class="view view-active">
+      <div id="reader-container" class="reader-container"></div>
+    </div>
+    <div id="view-grid" class="view">
+      <div id="grid-scroll" class="grid-scroll"></div>
+    </div>
+    <div id="view-book" class="view">
+      <iframe id="book-iframe" src="player" frameborder="0"></iframe>
+    </div>
+  </main>
+
+  <footer id="bottom-bar" class="bottom-bar ultra-thin">
+    <span id="page-badge" class="badge">— / —</span>
+    <button id="btn-prev" class="nav-btn" aria-label="Previous"><span class="sf"><svg class="ic"><use href="#i-chevron-left"/></svg></span></button>
+    <button id="btn-next" class="nav-btn" aria-label="Next"><span class="sf"><svg class="ic"><use href="#i-chevron-right"/></svg></span></button>
+  </footer>
+
+  <aside id="side-panel" class="side-panel" hidden>
+    <div class="panel-handle" id="panel-drag"></div>
+    <div class="panel-header">
+      <span class="caption">Pages</span>
+      <button id="btn-panel-close" class="nav-btn" aria-label="Close panel"><span class="sf"><svg class="ic"><use href="#i-xmark"/></svg></span></button>
+    </div>
+    <ul id="panel-list" class="panel-list"></ul>
+    <div class="panel-footer">
+      <button id="btn-add-page" class="panel-btn"><span class="sf"><svg class="ic"><use href="#i-plus-circle-fill"/></svg></span> Add page</button>
+      <button id="btn-insert-page" class="panel-btn"><span class="sf"><svg class="ic"><use href="#i-doc-badge-plus"/></svg></span> Insert page</button>
+      <button id="btn-export" class="panel-btn"><span class="sf"><svg class="ic"><use href="#i-square-and-arrow-up"/></svg></span> Export .html</button>
+    </div>
+  </aside>
+
+  <div id="sheet-import" class="sheet" hidden>
+    <div class="sheet-handle"></div>
+    <div class="sheet-row" data-action="photo"><span class="sf"><svg class="ic"><use href="#i-photo-on-rectangle-angled"/></svg></span>Photo library</div>
+    <div class="sheet-row" data-action="files"><span class="sf"><svg class="ic"><use href="#i-folder"/></svg></span>Files</div>
+    <div class="sheet-sep"></div>
+    <div class="sheet-row" data-action="scan"><span class="sf"><svg class="ic"><use href="#i-doc-text-viewfinder"/></svg></span>Scan</div>
+    <div class="sheet-row" data-action="paste"><span class="sf"><svg class="ic"><use href="#i-doc-on-doc"/></svg></span>Paste from clipboard</div>
+    <div class="sheet-row sheet-destructive" data-action="clear"><span class="sf"><svg class="ic"><use href="#i-trash"/></svg></span>Clear all pages</div>
+  </div>
+
+  <div id="sheet-editor" class="sheet sheet-full" hidden>
+    <div class="sheet-handle"></div>
+    <div class="editor-tabs">
+      <button data-tab="rotate" class="tab-btn active" aria-pressed="true"><span class="sf"><svg class="ic"><use href="#i-arrow-uturn-right"/></svg></span>Rotate</button>
+      <button data-tab="crop" class="tab-btn" aria-pressed="false"><span class="sf"><svg class="ic"><use href="#i-crop"/></svg></span>Crop</button>
+      <button data-tab="recolour" class="tab-btn" aria-pressed="false"><span class="sf"><svg class="ic"><use href="#i-camera-filters"/></svg></span>Recolour</button>
+      <button data-tab="markup" class="tab-btn" aria-pressed="false"><span class="sf"><svg class="ic"><use href="#i-pencil-and-scribble"/></svg></span>Markup</button>
+    </div>
+    <div id="editor-body" class="editor-body"></div>
+    <div class="editor-footer ultra-thin">
+      <button id="btn-cancel" class="nav-btn"><span class="sf"><svg class="ic"><use href="#i-xmark"/></svg></span> Cancel</button>
+      <button id="btn-done" class="nav-btn tint"><span class="sf"><svg class="ic"><use href="#i-checkmark"/></svg></span> Done</button>
+    </div>
+  </div>
+
+  <div id="ctx-menu" class="ctx-menu" hidden>
+    <div class="ctx-item" data-ctx="rotate-left"><span class="sf"><svg class="ic"><use href="#i-arrow-uturn-left"/></svg></span>Rotate left</div>
+    <div class="ctx-item" data-ctx="rotate-right"><span class="sf"><svg class="ic"><use href="#i-arrow-uturn-right"/></svg></span>Rotate right</div>
+    <div class="ctx-item" data-ctx="crop"><span class="sf"><svg class="ic"><use href="#i-crop"/></svg></span>Crop</div>
+    <div class="ctx-item" data-ctx="recolour"><span class="sf"><svg class="ic"><use href="#i-camera-filters"/></svg></span>Recolour</div>
+    <div class="ctx-item" data-ctx="duplicate"><span class="sf"><svg class="ic"><use href="#i-doc-on-doc"/></svg></span>Duplicate</div>
+    <div class="ctx-item" data-ctx="insert-blank"><span class="sf"><svg class="ic"><use href="#i-doc-badge-plus"/></svg></span>Insert blank after</div>
+    <div class="ctx-separator"></div>
+    <div class="ctx-item ctx-destructive" data-ctx="delete"><span class="sf"><svg class="ic"><use href="#i-trash"/></svg></span>Delete</div>
+  </div>
+
+  <input id="input-photo" type="file" accept="image/*" multiple hidden>
+  <input id="input-files" type="file" accept="image/*,.pdf" multiple hidden>
+
+  <img id="grain-data" src="vendor/grain.webp" hidden>
+
+</body>
+</html>

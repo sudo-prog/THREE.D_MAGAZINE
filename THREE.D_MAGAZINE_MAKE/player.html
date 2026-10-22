@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>THREE.D MAGAZINE</title>
+  <style>
+    html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#f6f6f3;font-family:-apple-system,sans-serif}
+    #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#747473;font-size:14px}
+    #book{position:absolute;inset:0;width:100%;height:100%}
+  </style>
+</head>
+<body>
+  <div id="loading">Preparing pages…</div>
+  <div id="book"></div>
+  <script>
+    // The renderer bundle (vendor/threed-magazine.js) is an IIFE that reads
+    // window.THREED once at load time and immediately bootstraps the flipbook.
+    // It does NOT expose a re-init/mount entry point, so we must NOT include
+    // a static <script src="vendor/threed-magazine.js"> tag: it would run the
+    // IIFE with no config (THREED undefined) and a second copy appended to
+    // <head> would not reliably re-trigger the bootstrap.
+    //
+    // Deterministic path: inject the renderer script dynamically, exactly
+    // once, AFTER the parent has posted window.THREED via THREED_BUILD.
+    var rendererLoaded = false;
+
+    function loadRendererOnce() {
+      if (rendererLoaded) return;
+      rendererLoaded = true;
+      var script = document.createElement('script');
+      script.src = 'vendor/threed-magazine.js';
+      script.onload = function() {
+        // The renderer sets window.flipBook in its own IIFE on load.
+        // Tell the parent the renderer is ready for navigation commands.
+        window.parent && window.parent.postMessage({ type: 'THREED_READY' }, '*');
+      };
+      document.head.appendChild(script);
+    }
+
+    window.addEventListener('message', function(event) {
+      if (event.data && event.data.type === 'THREED_BUILD') {
+        // Set config FIRST, then load the renderer so its IIFE sees it.
+        window.THREED = event.data.config;
+        var book = document.getElementById('book');
+        if (book) book.innerHTML = '';
+        var loading = document.getElementById('loading');
+        if (loading) loading.style.display = 'none';
+        loadRendererOnce();
+      } else if (event.data && event.data.type === 'THREED_PREV') {
+        if (window.flipBook) window.flipBook.previous();
+      } else if (event.data && event.data.type === 'THREED_NEXT') {
+        if (window.flipBook) window.flipBook.next();
+      }
+    });
+
+    // Signal ready so the parent knows the bridge is listening.
+    if (window.parent) {
+      window.parent.postMessage({ type: 'THREED_READY' }, '*');
+    }
+  </script>
+</body>
+</html>

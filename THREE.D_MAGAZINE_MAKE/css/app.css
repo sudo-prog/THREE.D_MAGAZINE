@@ -1,0 +1,707 @@
+/* THREE.D MAGAZINE MAKE — Swiss/technical skin
+   Replaces the iOS Preview dark theme. The original THREE.D MAGAZINE is a
+   flat, monospaced, off-white design with a faint engineering grid.
+   No glassmorphism, no dark mode, 48px bars, 5px radius.                       */
+
+/* Local font (see viewer.js source-of-truth) — offline, no CDN */
+@font-face{
+  font-family:"Geist Mono";
+  src:url(../vendor/GeistMono-Variable.woff2) format("woff2");
+  font-weight:100 800;
+  font-display:swap
+}
+
+:root{
+  --sheet:#f6f6f3;   /* paper / off-white background   */
+  --paper:#fcfcf9;   /* the page surface (original SHEET constant) */
+  --ink:#222;        /* primary text                   */
+  --muted:#747473;   /* secondary text                */
+  --grid:#cfdff5;    /* faint blue grid lines         */
+  --metric:#8baddc;  /* metric/accent blue            */
+  --focus:#4c94fc;   /* focus ring                    */
+  --hover:#efefeb;   /* hover background              */
+  --separator:#cfcdd0;/* 1px border / divider        */
+  --gutter:24px;
+  --bar-height:48px;
+}
+
+/* NEUTRALISE dark mode: js/app.js adds `dark` to <html> when the OS is
+   dark, but this app is light-only. Re-declare the light tokens after
+   the .dark selector so the light palette wins regardless.            */
+.dark{
+  --system-bg:#f6f6f3;
+  --system-grouped:#f6f6f3;
+  --secondary-bg:#f6f6f3;
+  --system-fill:#cfcff5;
+  --label:#222;
+  --secondary-label:#747473;
+  --separator:#cfcff5;
+  --sheet:#f6f6f3;
+  --paper:#fcfcf9;
+  --ink:#222;
+  --muted:#747473;
+  --grid:#cfdff5;
+  --metric:#8baddc;
+  --focus:#4c94fc;
+  --hover:#efefeb;
+  --tint:#007aff;
+}
+
+*{box-sizing:border-box}
+html{font-size:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+body{
+  margin:0;padding:0;
+  background:var(--sheet);
+  color:var(--ink);
+  font:400 14px/24px "Geist Mono","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  font-feature-settings:"ss02","zero";
+  -webkit-font-smoothing:antialiased;
+  padding-top:env(safe-area-inset-top);
+  padding-bottom:env(safe-area-inset-bottom);
+  overflow:hidden;
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+
+/* --- top navigation bar --- */
+.nav{
+  height:var(--bar-height);
+  padding:0 env(safe-area-inset-left);
+  padding-right:env(safe-area-inset-right);
+  padding-left:var(--gutter);
+  background:var(--sheet);
+  border-bottom:1px solid var(--separator);
+  display:flex;
+  align-items:center;
+  gap:8px;
+  position:relative;
+  z-index:10;
+  /* FLAT: no blur, no translucency */
+}
+.nav h1{
+  font:500 14px/24px "Geist Mono","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  font-feature-settings:"ss02","zero";
+  margin:0;
+  flex:1;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.nav-right{
+  display:flex;
+  gap:4px;
+}
+.nav-btn{
+  width:44px;
+  height:44px;
+  border:0;
+  background:transparent;
+  color:var(--ink);
+  font-size:16px;
+  cursor:pointer;
+  border-radius:5px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+.nav-btn.tint{color:var(--metric)}
+.nav-btn[aria-pressed="true"]{color:var(--metric)}
+.nav-btn:active{background:var(--hover)}
+.sf{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.sf svg{
+  width:1em;
+  height:1em;
+  fill:currentColor;
+  display:block;
+  overflow:visible;
+}
+.ic{
+  width:1em;
+  height:1em;
+  display:block;
+}
+
+/* --- stage / grid background --- */
+.stage{
+  flex:1;
+  position:relative;
+  background:var(--sheet);
+  overflow:hidden;
+}
+.stage::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background-image:
+    linear-gradient(to right,var(--grid) 1px,transparent 1px),
+    linear-gradient(to bottom,var(--grid) 1px,transparent 1px);
+  background-size:12px 24px;
+  background-position:calc(50% + 6px) 0;
+  -webkit-mask-image:radial-gradient(ellipse 70% 75% at 50% 50%,#000 55%,transparent);
+  mask-image:radial-gradient(ellipse 70% 75% at 50% 50%,#000 55%,transparent);
+}
+.view{
+  position:absolute;
+  inset:0;
+  display:none;
+}
+.view.view-active{
+  display:flex;
+  flex-direction:column;
+}
+#view-book iframe{
+  width:100%;
+  height:100%;
+  border:0;
+}
+
+/* --- bottom bar --- */
+.bottom-bar{
+  height:var(--bar-height);
+  padding:0 env(safe-area-inset-left);
+  padding-right:env(safe-area-inset-right);
+  padding-left:var(--gutter);
+  background:var(--sheet);
+  border-top:1px solid var(--separator);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  overflow:hidden;
+  /* FLAT: no blur, no translucency */
+}
+.badge{
+  font:500 14px/24px "Geist Mono","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  font-feature-settings:"ss02","zero";
+  color:var(--muted);
+  padding:0 12px;
+}
+
+/* --- reader --- */
+.reader-container{
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:auto;
+  padding:16px;
+}
+.reader-single,.reader-spread{
+  max-width:100%;
+  max-height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+.reader-spread{
+  gap:16px;
+}
+.reader-page{
+  max-width:100%;
+  max-height:100%;
+  background:var(--paper);
+  border-radius:5px;
+  /* FLAT: no box-shadow — the page is paper on a grid */
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+.reader-page-wrapper{
+  max-width:100%;
+  max-height:100%;
+  /* Shrink-to-fit so the wrapper hugs the page rather than spanning the
+     container — the badge is absolutely positioned against this box and must
+     sit ON the page, not below it. max-height caps it to the available stage
+     so an oversized page still scales down via the img's own max-width. */
+  width:max-content;
+  max-height:calc(100% );
+  align-self:center;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transform-origin:center center;
+}
+.reader-page-wrapper img{
+  max-width:100%;
+  max-height:100%;
+  width:auto;
+  height:auto;
+  object-fit:contain;
+  display:block;
+}
+.reader-page img{
+  max-width:100%;
+  max-height:100%;
+  width:auto;
+  height:auto;
+  object-fit:contain;
+  display:block;
+}
+.spread-spine{
+  width:2px;
+  background:var(--separator);
+  margin:0 8px;
+}
+#page-badge{
+  /* Bottom-bar page counter (span#page-badge.badge in the footer). */
+  position:static;
+  left:auto;
+  bottom:auto;
+  transform:none;
+}
+
+/* Reader page badge — the overlay INSIDE .reader-page-wrapper.
+   Restyled to the original's language: a flat off-white pill. */
+.page-badge{
+  position:absolute;
+  bottom:12px;
+  left:50%;
+  transform:translateX(-50%);
+  font:500 12px/1 "Geist Mono","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  font-feature-settings:"ss02","zero";
+  color:var(--ink);
+  background:var(--sheet);
+  border:1px solid var(--separator);
+  padding:2px 8px;
+  border-radius:5px;
+  white-space:nowrap;
+  /* FLAT: no rgba background, no blur */
+}
+.reader-placeholder{
+  color:var(--muted);
+  font-size:14px;
+  padding:40px;
+  text-align:center;
+}
+
+/* --- page grid canvas --- */
+.grid-scroll{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  padding:16px;
+  overflow-y:auto;
+  flex:1;
+}
+.grid-empty{
+  padding:40px;
+  text-align:center;
+  color:var(--muted);
+  font-size:14px;
+}
+@media(max-width:700px){
+  .grid-scroll{grid-template-columns:repeat(2,1fr)}
+}
+.grid-tile{
+  background:var(--sheet);
+  border-radius:5px;
+  /* FLAT: replaced iOS shadow with a subtle flat border */
+  border:1px solid var(--separator);
+  position:relative;
+  cursor:pointer;
+  border:2px solid transparent;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  transition:border-color .15s;
+}
+.grid-tile:active{
+  border-color:var(--metric);
+}
+.grid-tile.dragging{
+  transform:scale(1.04);
+  /* FLAT: no rgba shadow */
+  border:2px solid var(--metric);
+}
+.grid-tile img{
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+  display:block;
+}
+.tile-num{
+  position:absolute;
+  bottom:6px;
+  right:6px;
+  font:500 12px/1 "Geist Mono","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  font-feature-settings:"ss02","zero";
+  color:var(--ink);
+  background:var(--sheet);
+  border:1px solid var(--separator);
+  padding:2px 8px;
+  border-radius:5px;
+}
+.insertion-line{
+  position:absolute;
+  left:0;
+  right:0;
+  height:2px;
+  background:var(--metric);
+  opacity:.6;
+  pointer-events:none;
+  z-index:5;
+}
+
+/* --- side panel --- */
+.side-panel{
+  position:fixed;
+  top:env(safe-area-inset-top);
+  bottom:env(safe-area-inset-bottom);
+  right:0;
+  width:280px;
+  max-width:90vw;
+  background:var(--sheet);
+  display:flex;
+  flex-direction:column;
+  z-index:20;
+  /* FLAT: replaced iOS shadow with a flat left border */
+  border-left:1px solid var(--separator);
+  border-top-left-radius:5px;
+  border-bottom-left-radius:5px;
+  transform:translateX(100%);
+  transition:transform .35s cubic-bezier(.25,.46,.25,.99);
+}
+.side-panel.panel-open{
+  transform:translateX(0);
+}
+.panel-handle{
+  width:32px;
+  height:4px;
+  background:var(--separator);
+  border-radius:2px;
+  margin:8px auto;
+}
+.panel-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:8px 12px;
+  border-bottom:1px solid var(--separator);
+}
+.panel-header .caption{
+  font:500 12px/1 "Geist Mono","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  font-feature-settings:"ss02","zero";
+  color:var(--muted);
+}
+.panel-list{
+  flex:1;
+  overflow-y:auto;
+  padding:4px 0;
+}
+.panel-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 12px;
+  border-bottom:1px solid var(--separator);
+  height:52px;
+}
+.panel-row .thumb{
+  width:32px;
+  height:44px;
+  background:var(--paper);
+  border-radius:5px;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.panel-row .thumb img{
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+}
+.panel-row .label{
+  flex:1;
+  font:400 14px/24px "Geist Mono","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  font-feature-settings:"ss02","zero";
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.panel-row .drag-handle{
+  cursor:grab;
+  padding:4px;
+  color:var(--muted);
+  min-width:44px;
+  min-height:44px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.panel-row .drag-handle:active{cursor:grabbing}
+.panel-row .menu-btn{
+  cursor:pointer;
+  padding:4px;
+  color:var(--muted);
+  border:0;
+  background:transparent;
+  font-size:16px;
+  min-width:44px;
+  min-height:44px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:5px;
+}
+.panel-footer{
+  padding:8px;
+  border-top:1px solid var(--separator);
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.panel-btn{
+  height:44px;
+  border:0;
+  background:transparent;
+  border-radius:5px;
+  font:500 14px/24px "Geist Mono","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  font-feature-settings:"ss02","zero";
+  color:var(--ink);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  justify-content:center;
+}
+.panel-btn:active{background:var(--hover)}
+
+/* --- sheets (bottom modal sheets) — kept iOS-style interaction, flat look */
+.sheet{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:var(--sheet);
+  border-top-left-radius:5px;
+  border-top-right-radius:5px;
+  padding-bottom:env(safe-area-inset-bottom);
+  z-index:30;
+  transform:translateY(100%);
+  transition:transform .35s cubic-bezier(.25,.46,.25,.99);
+  /* FLAT: no blur, no rgba background */
+}
+.sheet.sheet-open{
+  transform:translateY(0);
+}
+.sheet.sheet-full{
+  height:80vh;
+}
+.sheet-handle{
+  width:32px;
+  height:4px;
+  background:var(--separator);
+  border-radius:2px;
+  margin:8px auto;
+}
+.sheet-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px 20px;
+  font:400 14px/24px "Geist Mono","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  font-feature-settings:"ss02","zero";
+  cursor:pointer;
+  border-bottom:1px solid var(--separator);
+}
+.sheet-row:active{background:var(--hover)}
+.sheet-row .sf{
+  font-size:20px;
+}
+.sheet-row.sheet-destructive{
+  color:var(--metric);
+}
+.sheet-sep{
+  height:8px;
+  background:var(--separator);
+  margin:4px 0;
+}
+
+/* --- editor tabs --- */
+.editor-tabs{
+  display:flex;
+  border-bottom:1px solid var(--separator);
+}
+.tab-btn{
+  flex:1;
+  height:44px;
+  border:0;
+  background:transparent;
+  font:500 14px/24px "Geist Mono","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  font-feature-settings:"ss02","zero";
+  color:var(--muted);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  border-bottom:2px solid transparent;
+  border-radius:0;
+}
+.tab-btn.active,.tab-btn[aria-pressed="true"]{
+  color:var(--ink);
+  border-color:var(--metric);
+}
+.editor-body{
+  flex:1;
+  overflow:auto;
+}
+.editor-footer{
+  height:var(--bar-height);
+  padding:0 env(safe-area-inset-right);
+  border-top:1px solid var(--separator);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding-left:var(--gutter);
+}
+.editor-footer .nav-btn{font-size:17px}
+.editor-footer .tint{color:var(--metric);font-weight:500}
+
+/* --- context menu --- */
+.ctx-menu{
+  position:fixed;
+  background:var(--sheet);
+  border-radius:5px;
+  /* FLAT: replaced iOS shadow with a flat border */
+  min-width:180px;
+  z-index:40;
+  border:1px solid var(--separator);
+  overflow:hidden;
+}
+.ctx-item{
+  padding:12px 16px;
+  font:400 14px/24px "Geist Mono","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  font-feature-settings:"ss02","zero";
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.ctx-item:active{background:var(--hover)}
+.ctx-item.ctx-destructive{color:var(--metric)}
+.ctx-separator{
+  height:1px;
+  background:var(--separator);
+  margin:4px 0;
+}
+
+/* --- assemble animation --- */
+.assemble-overlay{
+  position:fixed;
+  inset:0;
+  background:var(--sheet);
+  z-index:50;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+.assemble-card{
+  position:absolute;
+  width:160px;
+  height:220px;
+  background:var(--paper);
+  border-radius:5px;
+  /* FLAT: replaced iOS shadow, kept just a border */
+  border:1px solid var(--separator);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  opacity:0;
+  transform:scale(.7);
+}
+.assemble-card img{
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+}
+.spine-glow{
+  position:fixed;
+  top:0;
+  bottom:0;
+  left:50%;
+  width:2px;
+  background:var(--metric);
+  opacity:0;
+  transform:translateX(-50%);
+  z-index:49;
+}
+
+/* --- ultra-thin class: now a flat solid bar, not a blurred backdrop --- */
+.ultra-thin{
+  background:var(--sheet);
+  /* FLAT: removed blur — this class is used on the nav,
+     bottom-bar, and editor-footer which must all be opaque and flat. */
+}
+
+.tint{color:var(--metric)}
+
+/* --- scrollbar --- */
+::-webkit-scrollbar{
+  width:8px
+}
+::-webkit-scrollbar-track{
+  background:transparent
+}
+::-webkit-scrollbar-thumb{
+  background:var(--separator);
+  border-radius:5px
+}
+::-webkit-scrollbar-thumb:hover{
+  background:var(--muted)
+}
+
+/* --- mobile bottom sheet overrides (keep the transform, flat look) --- */
+@media(max-width:700px){
+  .side-panel{
+    position:fixed;
+    top:50%;
+    left:0;
+    right:0;
+    width:100%;
+    max-width:100vw;
+    height:70vh;
+    bottom:auto;
+    border-left:0;
+    border-top-left-radius:5px;
+    border-top-right-radius:5px;
+    border-bottom:1px solid var(--separator);
+    transform:translateY(100%);
+  }
+  .side-panel.panel-open{
+    transform:translateY(0);
+  }
+  .sheet{height:auto;max-height:80vh}
+}
+
+/* --- tap-target safety (≥44px) for editor controls — MUST NOT CHANGE ---
+   These override editor.css via the #editor-body ancestor (specificity 0,1,1,1) */
+#editor-body .color-swatch{
+  min-width:44px;
+  min-height:44px;
+  width:44px;
+  height:44px;
+}
+#editor-body .aspect-btn{
+  min-height:44px;
+}
+#editor-body .filter-chip{
+  min-height:44px;
+}
+
+/* hidden attribute */
+[hidden]{display:none!important}
